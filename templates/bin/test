@@ -1,0 +1,6 @@
+#!/bin/sh
+# Contract: run all automated tests, which include property-based and differential tests.
+# Exit 0 = pass. Any other exit = fail. The script must work on a clean checkout,
+# so install the dependencies here if the tests need them.
+echo "Complete .oracle/bin/test for this repository." >&2
+exit 2

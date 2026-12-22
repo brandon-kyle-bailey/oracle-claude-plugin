@@ -1,0 +1,5 @@
+#!/bin/sh
+# Contract: run the formatter check, linter, type check, and build.
+# Exit 0 = pass. Any other exit = fail. The script must work on a clean checkout.
+echo "Complete .oracle/bin/check for this repository." >&2
+exit 2

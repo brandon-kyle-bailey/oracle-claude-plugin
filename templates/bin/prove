@@ -1,0 +1,24 @@
+#!/bin/sh
+# Contract: verify ONE file, whose path is $1.
+#   exit 0 = the verifier accepted the file
+#   exit 1 = the verifier found a counterexample or could not prove a property
+#   exit 2 = tool error, syntax error, or unknown file type (never a pass)
+# Add a case for each verifier that this repository uses. Test each case with
+# one correct file, one incorrect file, and one file with a syntax error.
+f=$1
+need() { command -v "$1" >/dev/null 2>&1 || { echo "Install $1 to verify $f" >&2; exit 2; }; }
+case $f in
+  *.dfy)
+    need dafny; dafny verify "$f"; rc=$?
+    # The Dafny CLI uses exit 4 for a verification failure.
+    case $rc in 0) exit 0;; 4) exit 1;; *) exit 2;; esac ;;
+  *.tla)
+    # Set TLA2TOOLS to the path of tla2tools.jar. X.tla uses X.cfg from the same directory.
+    need java; [ -f "$TLA2TOOLS" ] || { echo "Set TLA2TOOLS to tla2tools.jar" >&2; exit 2; }
+    meta=$(mktemp -d); n=$(basename "$f")
+    (cd "$(dirname "$f")" && java -cp "$TLA2TOOLS" tlc2.TLC -metadir "$meta" -config "${n%.tla}.cfg" "$n"); rc=$?
+    rm -rf "$meta"
+    # TLC uses 10 to 13 for assumption, deadlock, safety, and liveness violations.
+    case $rc in 0) exit 0;; 10|11|12|13) exit 1;; *) exit 2;; esac ;;
+  *) echo "No verifier for $f. Add one to .oracle/bin/prove." >&2; exit 2 ;;
+esac
