@@ -4,14 +4,14 @@ This plugin automates the software development life cycle with Claude Code. Agen
 
 ## Where the files go
 
-| Item | Location |
-|---|---|
-| Plugin | Your user account. It is never in a code repository. |
-| Documents, tickets, specs, approvals, and evidence | `~/Documents/oracle` on your PC |
-| The page where you decide, and the copy for other machines | One private Claude artifact, the Oracle desk |
-| STE100 language rule | `~/.claude/rules/ste100.md` |
-| Ticket worktrees | `~/.oracle/worktrees/` on the machine that does the work |
-| Code repository | Only ticket branches and draft PRs |
+| Item                                                       | Location                                                 |
+| ---------------------------------------------------------- | -------------------------------------------------------- |
+| Plugin                                                     | Your user account. It is never in a code repository.     |
+| Documents, tickets, specs, approvals, and evidence         | `~/Documents/oracle` on your PC                          |
+| The page where you decide, and the copy for other machines | One private Claude artifact, the Oracle desk             |
+| STE100 language rule                                       | `~/.claude/rules/ste100.md`                              |
+| Ticket worktrees                                           | `~/.oracle/worktrees/` on the machine that does the work |
+| Code repository                                            | Only ticket branches and draft PRs                       |
 
 The plugin does not add files to a code repository or change its `.claude` directory. A ticket that changes `.claude/` fails verification, unless the ticket owns that file.
 
@@ -35,11 +35,11 @@ The source is `rules/ste100.md` in this plugin. `/oracle:init` copies it to your
 
 ## Models
 
-| Model | Roles | Reason |
-|---|---|---|
-| Opus | architect, planner, spec-author, spec-critic, proof-engineer, reviewer, approver, incident-lead | An error here has a high cost |
-| Sonnet | product-lead, designer, qa-lead, test-author, engineer, release-lead | The work has clear limits, and other agents examine it |
-| Haiku | clerk | It only runs given commands |
+| Model  | Roles                                                                                           | Reason                                                 |
+| ------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Opus   | architect, planner, spec-author, spec-critic, proof-engineer, reviewer, approver, incident-lead | An error here has a high cost                          |
+| Sonnet | product-lead, designer, qa-lead, test-author, engineer, release-lead                            | The work has clear limits, and other agents examine it |
+| Haiku  | clerk                                                                                           | It only runs given commands                            |
 
 The engineer and the test author use Opus for tickets at F1 or higher. The engineer also uses Opus for each repair.
 
@@ -69,11 +69,11 @@ If the branch already has commits that oracle did not make, the engine stops, an
 
 ## Work from other places
 
-| Route | What to do |
-|---|---|
-| Remote Control | Nothing more. Your PC must be awake, and Claude Code must be open. |
-| Cloud session | Start it with the code repository and type `/oracle:remote <request>`. Claude restores the files from the desk page. |
-| Slack | Use a direct message with Claude. A shared channel uses a different account, and it cannot open your private desk page. |
+| Route          | What to do                                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Remote Control | Nothing more. Your PC must be awake, and Claude Code must be open.                                                      |
+| Cloud session  | Start it with the code repository and type `/oracle:remote <request>`. Claude restores the files from the desk page.    |
+| Slack          | Use a direct message with Claude. A shared channel uses a different account, and it cannot open your private desk page. |
 
 Before a remote session stops, it publishes the desk page. When you return to your PC, type `/oracle:remote continue`. If two machines changed the same file, the engine stops and asks you which version to keep.
 
@@ -81,42 +81,42 @@ A cloud session needs your toolchain and verifiers in the setup script of its en
 
 ## Phases
 
-| Phase | Command | Documents | Owner agent | Gate |
-|---|---|---|---|---|
-| 1. Ideation | `/oracle:ideate` | Opportunity brief, spike report | product-lead | G1 |
-| 2. Definition | `/oracle:define` | PRD, design spec | product-lead, designer | G2 |
-| 3. Architecture | `/oracle:architect` | RFC, ADRs, API contract, properties | architect | G3 |
-| 4. Planning | `/oracle:plan` | Micro-specs, test matrix, formal specs | planner, qa-lead, spec-author | G4 |
-| 5. Implementation | `/oracle:deliver`, `/oracle:feedback` | Draft PRs, tests, proofs, evidence | test-author, proof-engineer, engineer, reviewer | Your PR review |
-| 6. Release | `/oracle:release` | PRR checklist, runbook, release notes | release-lead | G6 |
-| 7. Post-delivery | `/oracle:learn`, `/oracle:incident` | Post-delivery review, postmortem | product-lead, incident-lead | G7 |
+| Phase             | Command                               | Documents                              | Owner agent                                     | Gate           |
+| ----------------- | ------------------------------------- | -------------------------------------- | ----------------------------------------------- | -------------- |
+| 1. Ideation       | `/oracle:ideate`                      | Opportunity brief, spike report        | product-lead                                    | G1             |
+| 2. Definition     | `/oracle:define`                      | PRD, design spec                       | product-lead, designer                          | G2             |
+| 3. Architecture   | `/oracle:architect`                   | RFC, ADRs, API contract, properties    | architect                                       | G3             |
+| 4. Planning       | `/oracle:plan`                        | Micro-specs, test matrix, formal specs | planner, qa-lead, spec-author                   | G4             |
+| 5. Implementation | `/oracle:deliver`, `/oracle:feedback` | Draft PRs, tests, proofs, evidence     | test-author, proof-engineer, engineer, reviewer | Your PR review |
+| 6. Release        | `/oracle:release`                     | PRR checklist, runbook, release notes  | release-lead                                    | G6             |
+| 7. Post-delivery  | `/oracle:learn`, `/oracle:incident`   | Post-delivery review, postmortem       | product-lead, incident-lead                     | G7             |
 
 Type `/oracle:status` to see the decisions that wait for you.
 
-| Tier | Use | Gates |
-|---|---|---|
-| T1 | Small and reversible | None. You review the PR. |
-| T2 | One system | G3, G4, G6 |
-| T3 | More than one team, or hard to reverse | G1, G2, G3, G4, G6, G7 |
+| Tier | Use                                    | Gates                    |
+| ---- | -------------------------------------- | ------------------------ |
+| T1   | Small and reversible                   | None. You review the PR. |
+| T2   | One system                             | G3, G4, G6               |
+| T3   | More than one team, or hard to reverse | G1, G2, G3, G4, G6, G7   |
 
 An agent can select a higher tier with `oracle tier`. Only you can select a lower tier. To do this, edit `state.json` of the initiative.
 
 ## Scripts for each repository
 
-| Script | Purpose | Exit codes |
-|---|---|---|
-| `check` | Format, lint, types, and build | 0 is a pass |
-| `test` | All automated tests | 0 is a pass |
-| `prove <file>` | Verify one file | 0 is proven, 1 is refuted, 2 is an error |
+| Script         | Purpose                        | Exit codes                               |
+| -------------- | ------------------------------ | ---------------------------------------- |
+| `check`        | Format, lint, types, and build | 0 is a pass                              |
+| `test`         | All automated tests            | 0 is a pass                              |
+| `prove <file>` | Verify one file                | 0 is proven, 1 is refuted, 2 is an error |
 
 Each script runs in the root of a clean checkout. Verification uses the scripts that you approved, not the drafts.
 
-| Assurance level | Method |
-|---|---|
-| F0 | Types and tests. The ticket must give a reason. |
-| F1 | Model checking within bounds |
-| F2 | Proof of a model, and a differential test of the production code |
-| F3 | Proof of the production code |
+| Assurance level | Method                                                           |
+| --------------- | ---------------------------------------------------------------- |
+| F0              | Types and tests. The ticket must give a reason.                  |
+| F1              | Model checking within bounds                                     |
+| F2              | Proof of a model, and a differential test of the production code |
+| F3              | Proof of the production code                                     |
 
 ## What the engine verifies for each ticket
 
@@ -152,17 +152,6 @@ If the assignment fails, the PR stays open and the engine prints a warning. An u
 ## Merged tickets
 
 The engine compares the default branch with the verified change. This also finds a squash merge onto a newer base. If you changed the PR before the merge, the engine asks GitHub, which needs the `gh` CLI.
-
-## Upgrade from 0.6.0
-
-An open ticket keeps its branch until you add `branch` to it. For T2 and T3, this change to `tickets.json` needs a new G4 approval.
-
-## Upgrade from 0.5.0
-
-- A gate that has a document that does not apply loses its approval one time. Read the reasons on the page, and approve again.
-- Verification now rejects a file that the ticket does not own. If an open ticket needs more files, change `files` and submit G4 again.
-- Run `oracle verify` again for each open ticket. Evidence from 0.5.0 does not contain the data that finds a squash merge.
-- In repo mode, run `oracle init --in-repo` again to update `.oracle/engine/oracle.py`.
 
 ## Tests
 
