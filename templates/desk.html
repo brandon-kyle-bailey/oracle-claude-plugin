@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Oracle desk</title>
+<meta name="claude:search" content="A private decision desk for software work. It lists the gates that wait for a decision, shows each document, and has buttons to approve or to ask for changes. It also shows the progress of tickets and pull requests.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--soft:light-dark(#50606a,#a9b9c1);--panel:light-dark(#e3ecf0,#1b2930);--line:light-dark(#c5d3da,#34464f);--red:light-dark(#c90c08,#ff6a62);--slate:light-dark(#22617f,#83bdd8);--go:light-dark(#22617f,#2e7fa5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:0 20px 18px;border-bottom:1px solid var(--line)}header i{display:block;width:44px;height:12px;background:var(--red);margin-bottom:16px}
+header>div,main{max-width:1240px;margin:auto}h1{font-size:clamp(30px,5vw,44px)}header p{margin:8px 0 0;color:var(--soft)}
+main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:0 36px;padding:24px 20px 60px}
+nav h2{font-size:19px;margin:0 0 8px}nav section{margin-bottom:26px}nav h3{font:600 14px Inter,sans-serif;color:var(--soft);margin:16px 0 4px;overflow-wrap:anywhere}
+.g{display:flex;gap:10px;align-items:baseline;width:100%;min-height:44px;padding:9px 10px;border:0;border-top:1px solid var(--line);background:none;text-align:start}
+.g:hover{background:var(--panel)}.g[aria-current=true]{background:var(--panel);box-shadow:inset 4px 0 var(--red)}.g b{font-weight:600}.g span{flex:1}.g em{font-style:normal;font-size:13.5px;color:var(--soft)}.g.wait em{color:var(--red);font-weight:600}
+.t{padding:8px 10px;border-top:1px solid var(--line);font-size:14.5px}.t small{display:block;color:var(--soft);font-size:13px}
+@media(max-width:860px){main{display:flex;flex-direction:column}nav{display:contents}nav section{order:3;margin:0}nav section.now{order:1;margin-bottom:24px}#view{order:2;margin-bottom:36px}}
+</style>
+<header><i></i><div><h1 id="head">Oracle desk</h1><p id="sub"></p></div></header>
+<main><nav id="nav" aria-label="Decisions and work"></nav>
+<style>
+#view>h2{font-size:30px}.brief>:first-child,.doc>:first-child{margin-top:0}.brief>:last-child{margin-bottom:0}.brief ul{padding-inline-start:20px}#view>.meta{color:var(--soft);margin:6px 0 18px}
+.brief{background:var(--panel);padding:18px 20px;margin-bottom:22px}.brief h3{font-size:19px;margin-bottom:6px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line)}.tabs button{flex:none;border:0;background:none;padding:11px 13px;min-height:44px;color:var(--soft)}.tabs [aria-selected=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 -3px var(--red)}
+.doc{padding:20px 0;max-width:76ch}.doc h1{font-size:28px}.doc h2{font-size:22px;margin:26px 0 8px}.doc h3{font-size:18px;margin:18px 0 6px}.doc table{border-collapse:collapse;font-size:15px}.doc th,.doc td{border-bottom:1px solid var(--line);padding:7px 14px 7px 0;text-align:start;vertical-align:top;min-width:90px}.doc pre{background:var(--panel);padding:14px;font-size:14px}.doc a{color:var(--slate)}
+.act{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--ink);padding:14px 0 16px}.act label{display:block;font-weight:600;font-size:14.5px;margin-bottom:5px}.act textarea{width:100%;min-height:52px;padding:10px;font-size:16px;border:1px solid var(--soft);background:var(--bg);border-radius:4px;resize:vertical}
+@media(max-width:860px){.act{position:static}}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}.row button{min-height:44px;padding:0 20px;border-radius:4px;border:1px solid var(--ink);background:none;font-weight:600}.row .go{background:var(--go);border-color:var(--go);color:#fff}.row button:disabled{opacity:.5;cursor:default}.say{margin:0}.say code{background:var(--panel);padding:3px 7px}
+</style>
+<article id="view" aria-live="polite"></article></main>
+<script type="application/json" id="oracle-state">__ORACLE_STATE__</script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script><script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<script>{
+const S=JSON.parse(document.getElementById('oracle-state').textContent),$=i=>document.getElementById(i),made={},drafts={};let db=null,ready=false,cur=null,tab=0;
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a))n.startsWith('on')?e.addEventListener(n.slice(2),v):v!=null&&e.setAttribute(n,v);e.append(...k.filter(x=>x!=null));return e};
+const items=[];for(const r of S.view){items.push({...r.setup,name:'Setup',repo:r.repo,init:'',title:'Checks and gate policy'});for(const i of r.initiatives)for(const g of i.gates)items.push({...g,docs:[...g.docs].sort((a,b)=>b.endsWith('.md')-a.endsWith('.md')),repo:r.repo,init:i.id,title:i.title,source:i.source,tier:i.tier,why:i.tier_reason})}
+const key=g=>[g.repo,g.init||'setup',g.gate].join('.').replace(/[^\w.-]/g,'-'),slug=g=>key(g).replace(/[._]/g,'-').toLowerCase(),name=d=>d.split('/').slice(-1)[0];
+const status=g=>{const m=made[key(g)];return m&&m.hash===g.hash&&g.status.startsWith('waits')?(m.action==='approve'?'approved here':'changes requested'):g.status};
+const waits=g=>status(g)==='waits for your decision',cmd=g=>g.init?`/oracle:approve ${g.init} ${g.gate}`:`/oracle:approve ${g.repo} SETUP`;
+const btn=(g,short)=>el('button',{class:'g'+(waits(g)?' wait':''),'aria-current':String(cur===g),onclick(){location.hash=slug(g)}},el('span',{},el('b',{},g.gate==='SETUP'?'Setup':g.gate+' '+g.name),' ',short===true?'':g.init?g.title:g.repo),el('em',{},waits(g)?'decide':status(g).split(':')[0]));
+function nav(){const w=items.filter(waits),n=$('nav');$('head').textContent=w.length?`${w.length} decision${w.length>1?'s':''} wait${w.length>1?'':'s'} for you`:'No decisions wait for you';
+ $('sub').textContent='Published '+new Date(S.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(S.sample?'. All content on this page is an example.':'. Only you can see this page.');
+ n.replaceChildren();if(w.length)n.append(el('section',{class:'now'},el('h2',{},'Decide now'),...w.map(g=>btn(g))));
+ const all=el('section',{},el('h2',{},'All work'));for(const r of S.view){all.append(el('h3',{},r.repo),...items.filter(g=>g.repo===r.repo&&!g.init).map(g=>btn(g,true)));for(const i of r.initiatives){all.append(el('h3',{},`${i.title} (${i.tier})`),...items.filter(g=>g.repo===r.repo&&g.init===i.id).map(g=>btn(g,true)));for(const t of i.tickets){const p=/^https:\/\//.test(t.pr)?el('a',{href:t.pr},'Open the PR'):null;all.append(el('div',{class:'t'},`${t.id} ${t.title}`,el('small',{},`${t.level}, ${t.status}. `,p)))}}}
+ if(!S.view.length)all.append(el('p',{},'Type /oracle:init in a code repository to start.'));n.append(all)}
+function doc(path){const t=S.files[path]??'',b=el('div',{class:'doc scroll'});if(S.binary?.[path]){b.append(el('p',{},'This file is not text. Open it on your PC: '+path));return b}if(path.endsWith('.md')&&self.marked&&self.DOMPurify){b.innerHTML=DOMPurify.sanitize(marked.parse(t),{FORBID_TAGS:['style','form','button','textarea','img'],FORBID_ATTR:['style']})}else if(path.endsWith('/properties.json')){try{b.append(el('table',{},el('thead',{},el('tr',{},...['ID','What must always be true','Requirement','Level'].map(x=>el('th',{},x)))),el('tbody',{},...JSON.parse(t).properties.map(p=>el('tr',{},...[p.id,p.statement,p.requirement,p.assurance].map(x=>el('td',{},String(x??''))))))))}catch{b.append(el('pre',{},t))}}else b.append(el('pre',{},t));return b}
+function show(){const v=$('view');v.replaceChildren();if(!cur)return;const g=cur,st=status(g);v.append(el('h2',{},g.init?g.title:'Setup of '+g.repo),el('p',{class:'meta'},`${g.gate==='SETUP'?'Setup':g.gate+' '+g.name}: ${st}.`+(g.source?` Ticket: ${g.source}`:'')+(g.tier?` Tier ${g.tier}: ${g.why||'no reason was recorded'}`:'')));
+ const wv=Object.entries(g.waivers||{});if(wv.length)v.append(el('div',{class:'brief'},el('h3',{},'Documents that do not apply'),el('ul',{},...wv.map(([d,w])=>el('li',{},el('code',{},d),': '+w)))));
+ if(g.brief){const b=doc('');b.className='brief';b.innerHTML=self.marked&&self.DOMPurify?DOMPurify.sanitize(marked.parse(g.brief),{FORBID_TAGS:['style','form','img'],FORBID_ATTR:['style']}):'';if(!b.innerHTML)b.textContent=g.brief;v.append(b)}
+ if(g.docs.length){tab=Math.min(tab,g.docs.length-1);v.append(el('div',{class:'tabs',role:'tablist'},...g.docs.map((d,i)=>el('button',{role:'tab','aria-selected':String(i===tab),onclick(){tab=i;show()}},name(d)))),doc(g.docs[tab]))}else v.append(el('p',{},'This gate has no documents yet.'));
+ const say=t=>{const c=el('code',{},t);return el('div',{class:'row'},el('p',{class:'say'},'Next, tell Claude: ',c),el('button',{onclick(e){navigator.clipboard.writeText(t).then(()=>e.target.textContent='Copied',()=>getSelection().selectAllChildren(c))}},'Copy'))};
+ const m=made[key(g)],here=m&&m.hash===g.hash;
+ if(st==='waits for your decision'){const n=el('textarea',{id:'note',placeholder:'For example: add a rollback step',oninput(){drafts[key(g)]=n.value}});n.value=drafts[key(g)]||'';const msg=el('p',{class:'say',role:'status'}),send=async a=>{const t=n.value.trim();if(a==='changes'&&!t){msg.textContent='Write what must change.';n.focus();return}
+   ok.disabled=no.disabled=true;msg.textContent='Saving…';const rec={oracle_decision:1,repo:g.repo,initiative:g.init,gate:g.gate,hash:g.hash,action:a,note:t.replace(/[{}]/g,''),at:new Date().toISOString()};
+   try{await db.doc('decisions/'+key(g)).set(rec);made[key(g)]=rec;nav();show()}catch(e){msg.textContent='The decision was not saved. '+(e.message||e);ok.disabled=no.disabled=false}};
+  const ok=el('button',{class:'go',onclick(){send('approve')}},'Approve'),no=el('button',{onclick(){send('changes')}},'Ask for changes');ok.disabled=no.disabled=!db;
+  v.append(el('div',{class:'act'},el('label',{for:'note'},'Note for Claude'),n,el('div',{class:'row'},ok,no,msg)));if(!db)msg.textContent=ready?'The buttons are not available here. Type this in Claude Code: '+cmd(g):'Connecting…'}
+ else if(here&&g.status.startsWith('waits'))v.append(el('div',{class:'act'},say(`continue ${g.init||'the setup of '+g.repo}`)))}
+function route(){const h=location.hash.slice(1);cur=items.find(g=>slug(g)===h)||items.find(waits)||items[0]||null;tab=0;nav();show()}
+addEventListener('hashchange',route);route();
+Promise.race([self.claude?.use?claude.use('db'):null,new Promise(r=>setTimeout(r,10000,null))]).then(d=>{ready=true;db=d;if(!d){show();return}show();d.collection('decisions').onSnapshot(q=>{for(const x of q.docs)made[x.id]=x.data();nav();if(document.activeElement?.id!=='note')show()},()=>{})}).catch(()=>{ready=true;show()});
+}</script></body></html>

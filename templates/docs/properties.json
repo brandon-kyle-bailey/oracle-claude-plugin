@@ -1,0 +1,10 @@
+{
+  "properties": [
+    {
+      "id": "P1",
+      "statement": "A refund must not be more than the captured amount.",
+      "requirement": "R1",
+      "assurance": "F2"
+    }
+  ]
+}

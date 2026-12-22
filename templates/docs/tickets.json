@@ -1,0 +1,28 @@
+{
+  "tickets": [
+    {
+      "id": "T-001",
+      "title": "Example",
+      "goal": "State the result in one sentence.",
+      "acceptance": [
+        "A condition that a test can check."
+      ],
+      "files": [
+        "src/example"
+      ],
+      "source": "",
+      "branch": "",
+      "depends_on": [],
+      "assurance": "F0",
+      "assurance_reason": "This code only connects two parts.",
+      "tdd": true,
+      "properties": [],
+      "specs": [],
+      "mutants": {},
+      "proof_files": [],
+      "differential_test": "",
+      "approved_assumptions": [],
+      "assumptions": []
+    }
+  ]
+}
